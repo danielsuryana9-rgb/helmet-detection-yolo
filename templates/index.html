@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4 align-items-end mb-4">
+  <div class="col-lg-8">
+    <h1>Pengendara memakai helm atau tidak?</h1>
+    <p class="lead-sub mt-3">Unggah gambar, unggah video, atau nyalakan webcam. Model YOLO menandai setiap kepala pengendara dan menghitung yang memakai helm dan yang tidak.</p>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="fw-bold mb-1">
+        <span class="status-dot {{ 'on' if status.ready else 'off' }}"></span>
+        {{ 'Model siap' if status.ready else 'Model belum siap' }}
+      </div>
+      {% if status.ready %}
+        <div class="text-secondary small">Kelas: {{ status.classes | join(', ') }}</div>
+      {% else %}
+        <div class="small">{{ status.message }} Letakkan <code>best.pt</code> di folder <code>models/</code>, lalu muat ulang halaman ini.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4"><a class="panel mode-link" href="/image"><h2>Deteksi gambar</h2><p class="mb-0 text-secondary">Unggah foto JPG atau PNG, lihat kotak deteksi dan jumlahnya.</p></a></div>
+  <div class="col-md-4"><a class="panel mode-link" href="/video"><h2>Deteksi video</h2><p class="mb-0 text-secondary">Unggah video pendek, hasil deteksi tampil frame demi frame.</p></a></div>
+  <div class="col-md-4"><a class="panel mode-link" href="/webcam"><h2>Deteksi webcam</h2><p class="mb-0 text-secondary">Arahkan kamera ke helm atau pengendara dan lihat hasilnya langsung.</p></a></div>
+</div>
+
+<div class="panel mt-4">
+  <h2 class="h5">Arti warna kotak</h2>
+  <p class="mb-0"><span class="tag-ok">Hijau</span>: memakai helm. <span class="tag-bad">Merah</span>: tanpa helm. Angka di label adalah confidence, yaitu tingkat keyakinan model dari 0 sampai 1.</p>
+</div>
+{% endblock %}

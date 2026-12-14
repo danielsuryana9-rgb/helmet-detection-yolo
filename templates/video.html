@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Deteksi Video{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Deteksi video</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <form class="panel" method="post" enctype="multipart/form-data">
+      <label class="form-label fw-bold" for="file">Pilih video</label>
+      <input class="form-control mb-3" type="file" id="file" name="file" accept="video/*" required>
+      <label class="form-label fw-bold" for="conf">Batas confidence: <span id="confVal">{{ '%.2f'|format(default_conf) }}</span></label>
+      <input class="form-range mb-3" type="range" id="conf" name="conf" min="0.1" max="0.9" step="0.05" value="{{ default_conf }}">
+      <button class="btn btn-hivis w-100" type="submit">Mulai deteksi</button>
+      <p class="small text-secondary mt-3 mb-0">Gunakan video pendek (10 sampai 30 detik) agar proses cepat.</p>
+      {% if error %}<div class="alert alert-danger mt-3 mb-0">{{ error }}</div>{% endif %}
+    </form>
+  </div>
+  <div class="col-lg-8">
+    {% if job %}
+      <div class="stage mb-3"><img src="/video_feed/{{ job.id }}" alt="Hasil deteksi video"></div>
+      <div class="progress mb-3" role="progressbar" aria-label="Progres video"><div id="bar" class="progress-bar bg-warning" style="width:0%"></div></div>
+      <div class="row g-3 mb-2">
+        <div class="col-6"><div class="count ok"><div class="num" id="curOk">0</div>memakai helm (frame ini)</div></div>
+        <div class="col-6"><div class="count bad"><div class="num" id="curBad">0</div>tanpa helm (frame ini)</div></div>
+      </div>
+      <div class="panel">Jumlah terbanyak dalam satu frame: <b class="tag-ok" id="maxOk">0</b> memakai helm, <b class="tag-bad" id="maxBad">0</b> tanpa helm. <span id="doneTxt" class="text-secondary"></span></div>
+    {% else %}
+      <div class="panel text-secondary">Video hasil deteksi akan tampil di sini.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const c=document.getElementById('conf'),v=document.getElementById('confVal');
+  c.addEventListener('input',()=>v.textContent=Number(c.value).toFixed(2));
+  {% if job %}
+  const id="{{ job.id }}";
+  const tick=async()=>{
+    try{
+      const s=await (await fetch('/video_stats/'+id)).json();
+      document.getElementById('curOk').textContent=s.current.with_helmet;
+      document.getElementById('curBad').textContent=s.current.without_helmet;
+      document.getElementById('maxOk').textContent=s.max.with_helmet;
+      document.getElementById('maxBad').textContent=s.max.without_helmet;
+      if(s.current.without_helmet>0) window.HelmetWarning?.play();
+      if(s.total>0) document.getElementById('bar').style.width=Math.min(100,s.frame*100/s.total)+'%';
+      if(s.done){document.getElementById('doneTxt').textContent='Video selesai diproses.';return;}
+    }catch(e){}
+    setTimeout(tick,700);
+  };
+  tick();
+  {% endif %}
+</script>
+{% endblock %}

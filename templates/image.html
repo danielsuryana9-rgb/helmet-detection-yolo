@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Deteksi Gambar{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Deteksi gambar</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <form class="panel" method="post" enctype="multipart/form-data">
+      <label class="form-label fw-bold" for="file">Pilih gambar</label>
+      <input class="form-control mb-3" type="file" id="file" name="file" accept="image/*" required>
+      <label class="form-label fw-bold" for="conf">Batas confidence: <span id="confVal">{{ '%.2f'|format(default_conf) }}</span></label>
+      <input class="form-range mb-3" type="range" id="conf" name="conf" min="0.1" max="0.9" step="0.05" value="{{ default_conf }}">
+      <button class="btn btn-hivis w-100" type="submit">Deteksi helm</button>
+      {% if error %}<div class="alert alert-danger mt-3 mb-0">{{ error }}</div>{% endif %}
+    </form>
+  </div>
+  <div class="col-lg-8">
+    {% if result %}
+      <div class="stage mb-3"><img src="{{ result.image_url }}" alt="Hasil deteksi helm"></div>
+      <div class="row g-3 mb-3">
+        <div class="col-6"><div class="count ok"><div class="num">{{ result.counts.with_helmet }}</div>memakai helm</div></div>
+        <div class="col-6"><div class="count bad"><div class="num">{{ result.counts.without_helmet }}</div>tanpa helm</div></div>
+      </div>
+      {% if result.detections %}
+      <div class="panel table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>#</th><th>Kelas</th><th>Confidence</th></tr></thead>
+          <tbody>
+          {% for d in result.detections %}
+            <tr><td>{{ loop.index }}</td>
+                <td class="{{ 'tag-bad' if d.without else 'tag-ok' }}">{{ d.label }}</td>
+                <td>{{ '%.1f'|format(d.confidence*100) }}%</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="panel">Tidak ada objek terdeteksi. Coba turunkan batas confidence.</div>
+      {% endif %}
+    {% else %}
+      <div class="panel text-secondary">Hasil deteksi akan tampil di sini setelah gambar diunggah.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const c=document.getElementById('conf'),v=document.getElementById('confVal');
+  c.addEventListener('input',()=>v.textContent=Number(c.value).toFixed(2));
+  {% if result and result.counts.without_helmet > 0 %}
+  window.addEventListener('load',()=>window.HelmetWarning?.play());
+  {% endif %}
+</script>
+{% endblock %}
