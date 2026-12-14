@@ -1,3 +1,9 @@
+---
+title: Helmet Detection YOLO
+sdk: docker
+app_port: 7860
+---
+
 # Sistem Deteksi Penggunaan Helm
 
 Aplikasi deteksi penggunaan helm berbasis Flask dan YOLO.
